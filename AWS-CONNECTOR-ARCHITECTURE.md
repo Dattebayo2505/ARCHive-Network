@@ -106,8 +106,8 @@ are skipped, and items are updated in place.
 
 - **11 tables per environment, one per item type**, named `<table_prefix>-<type>`: `album`,
   `media`, `credit`, `featuring`, `staffer`, `staff-term`, `department`, `category`, `channel`,
-  `service` and `users`. Their exact keys and GSIs are the contract in
-  `infra/schema/dynamodb-tables.json`, and `dynamo.TABLES` mirrors it. The loader writes
+  `service` and `users`. Their exact keys and GSIs are defined once, in `dynamo.TABLES`. The
+  loader writes
   **album and media only**. The rest are CMS-written.
 - **Writes are `UpdateItem` only.** The loader never uses `PutItem`, `BatchWriteItem` or
   `batch_writer()`: each replaces the whole item and would erase the CMS's edits. Each write sets
@@ -124,7 +124,7 @@ are skipped, and items are updated in place.
 
 ## 5. The AWS account (built by hand)
 
-Terraform was retired on 2026-11-07. The account is built by hand in the console, following the
+The account is built by hand in the console, following the
 *Archers Network AWS Guide* (Google Drive), which holds the real identifiers. `README.md` §
 "What the AWS account must contain" lists the contract the app relies on:
 - Identity Center with `Admins` and `Curators` groups;

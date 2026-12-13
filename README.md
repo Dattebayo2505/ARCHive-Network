@@ -215,7 +215,7 @@ Taxonomy, credits, staff and users are CMS-written, with no source in the export
 
 ### What the AWS account must contain
 
-The AWS side is built **by hand** in the console, not by Terraform. The click-by-click steps,
+The AWS side is built **by hand** in the console. The click-by-click steps,
 with the real identifiers, live in the *Archers Network AWS Guide* (Google Drive). This is only
 the short contract the app relies on:
 
@@ -233,7 +233,7 @@ the short contract the app relies on:
 - **Buckets** `archers-network-media-dev` and `archers-network-media-prod`: Block Public Access on,
   versioning on, and default encryption. On **dev only**, a lifecycle rule expires noncurrent
   versions after 7 days.
-- **Tables:** all 11 per prefix, exactly as `infra/schema/dynamodb-tables.json` defines them
+- **Tables:** all 11 per prefix, exactly as `TABLES` in `src/archivenetwork/loader/dynamo.py` defines them
   (keys and GSIs), on-demand, with point-in-time recovery on.
 - **A budget alarm** (about USD 5).
 - A **personal** account for alpha testing has the same shape with one user; add it to
@@ -296,8 +296,3 @@ touches a configured environment's tables; the fixtures use a separate `-test` p
 - `vendor/` — the committed cross-platform zip extractors (`7za.exe`, `7zz_mac`, `7zzs_x64`, `7zzs_x32`).
 - `environments.toml` / `environments.local.toml.example` — the named environments Dev Mode
   publishes to (see **Configuration**).
-- `infra/` — a git submodule, [arch-config-shared](https://github.com/archers-network/arch-config-shared):
-  the shared DynamoDB table contract (`infra/schema/dynamodb-tables.json`). Its Terraform is
-  retired, since AWS is now set up by hand per the AWS guide. The app runs without the submodule;
-  fetch it with `git submodule update --init` (or clone with `--recurse-submodules`) when you
-  work on the table schema. Its root README covers how to change it.
