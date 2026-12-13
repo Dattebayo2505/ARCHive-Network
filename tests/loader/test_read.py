@@ -109,13 +109,13 @@ def test_an_album_less_video_keeps_its_own_caption(tmp_path: Path):
     assert media["v01"].hashtag == "ARCHENT"
 
 
-def test_creation_at_is_set_and_utc_aware(ready_root: Path):
+def test_source_creation_at_is_set_and_utc_aware(ready_root: Path):
     media = {m.fbid: m for m in read_ready(ready_root).media}
-    assert media["g01"].creation_at is not None
-    assert media["g01"].creation_at.tzinfo is not None
+    assert media["g01"].source_creation_at is not None
+    assert media["g01"].source_creation_at.tzinfo is not None
 
 
-def test_creation_at_prefers_the_post_timestamp_over_the_album(tmp_path: Path):
+def test_source_creation_at_prefers_the_post_timestamp_over_the_album(tmp_path: Path):
     """COALESCE(post.timestamp, album.creation_timestamp) — the post wins when both exist.
 
     Hand-built rather than using `ready_root`: the shared grouping fixture's posts carry no
@@ -158,7 +158,7 @@ def test_creation_at_prefers_the_post_timestamp_over_the_album(tmp_path: Path):
     )
 
     media = {m.fbid: m for m in read_ready(tmp_path).media}
-    assert media["p01"].creation_at == datetime.fromtimestamp(post_ts, tz=timezone.utc)
+    assert media["p01"].source_creation_at == datetime.fromtimestamp(post_ts, tz=timezone.utc)
 
 
 def test_never_posted_unanchored_media_is_still_read(legacy_unanchored_ready_root: Path):

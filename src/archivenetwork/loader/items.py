@@ -38,7 +38,7 @@ MEDIA_REFRESH = frozenset(
         "title",
         "description",
         "original_fb_uri",
-        "creation_at",
+        "source_creation_at",
         "hashtags",
         "source_workspace_id",
         "loaded_at",
@@ -72,6 +72,7 @@ RETIRED = frozenset(
         "is_derived",
         "sort_order",
         "featured_rank",
+        "creation_at",  # renamed source_creation_at (2026-12-13)
         "PK",
         "SK",
         "GSI1PK",
@@ -133,7 +134,9 @@ def media_update(row: MediaRow, storage_path: str, workspace_id: str, now: datet
             "title": row.title or None,
             "description": row.caption if loose else None,
             "original_fb_uri": row.uri,
-            "creation_at": iso_utc(row.creation_at) if row.creation_at else None,
+            "source_creation_at": (
+                iso_utc(row.source_creation_at) if row.source_creation_at else None
+            ),
             "hashtags": (list(row.hashtags) or None) if loose else None,
             "source_workspace_id": workspace_id,
             "loaded_at": stamp,

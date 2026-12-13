@@ -259,7 +259,7 @@ def test_items_carry_the_new_attributes(ready_root: Path, tmp_path: Path, ddb):
 
     m = media["g01"]
     assert m["id"] == m["fbid"] == "g01"
-    assert m["album_id"] == "g01" and m["creation_at"]
+    assert m["album_id"] == "g01" and m["source_creation_at"]
     assert "loose_section" not in m  # anchored: absent, so it stays out of by-section
     assert m["source_workspace_id"] == "ws-1"
     assert {"source", "description", "hashtags"}.isdisjoint(m)

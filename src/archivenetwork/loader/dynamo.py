@@ -70,10 +70,10 @@ TABLES: dict[str, TableSpec] = {
         Index("featured", "featured_pk", "date"),
     )),
     "media": TableSpec("media", "id", indexes=(
-        Index("by-album", "album_id", "creation_at"),
-        Index("by-section", "loose_section", "creation_at"),
-        Index("by-category", "category_id", "creation_at"),
-        Index("featured", "featured_pk", "creation_at"),
+        Index("by-album", "album_id", "source_creation_at"),
+        Index("by-section", "loose_section", "source_creation_at"),
+        Index("by-category", "category_id", "source_creation_at"),
+        Index("featured", "featured_pk", "source_creation_at"),
     )),
     "credit": TableSpec("credit", "media_id", "staffer_id", indexes=(
         Index("by-staffer", "staffer_id", "media_id"),

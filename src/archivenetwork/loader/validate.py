@@ -71,10 +71,10 @@ def validate(ready_root: Path, storage: Storage, tables: dynamo.Tables) -> list[
         )
     )
 
-    no_ts = [m["id"] for m in media if not m.get("creation_at")]
+    no_ts = [m["id"] for m in media if not m.get("source_creation_at")]
     checks.append(
         Check(
-            "every media has a creation_at",
+            "every media has a source_creation_at",
             not no_ts,
             f"{len(no_ts)} without, e.g. {no_ts[:3]}",
         )

@@ -8,7 +8,7 @@ CHECK_NAMES = [
     "every media.storage_path resolves in the store",
     "every media.album_id names an existing album",
     "every credit and featuring edge names an existing staffer",
-    "every media has a creation_at",
+    "every media has a source_creation_at",
     "every media with an fbid is keyed by it",
     "every manifest item is in the table",
     "every file in ready/ is referenced by a manifest",
@@ -123,10 +123,10 @@ def test_detects_media_without_storage_path(ready_root: Path, tmp_path: Path, dd
     assert check.ok is False and "g01" in check.detail
 
 
-def test_detects_media_without_creation_at(ready_root: Path, tmp_path: Path, ddb):
+def test_detects_media_without_source_creation_at(ready_root: Path, tmp_path: Path, ddb):
     store = _loaded(ready_root, tmp_path, ddb)
-    _update(ddb, "media", "g01", "REMOVE creation_at")
-    check = _checks(ready_root, store, ddb)["every media has a creation_at"]
+    _update(ddb, "media", "g01", "REMOVE source_creation_at")
+    check = _checks(ready_root, store, ddb)["every media has a source_creation_at"]
     assert check.ok is False and "g01" in check.detail
 
 
@@ -136,7 +136,7 @@ def test_cms_made_media_does_not_break_reconciliation(ready_root: Path, tmp_path
     (store.root / key).parent.mkdir(parents=True)
     (store.root / key).write_bytes(b"\xff\xd8CMS")
     _put(ddb, "media", id="01J9ZZZZZZZZZZZZZZZZZZZZZZ",
-         storage_path=key, creation_at="2026-11-01T00:00:00Z")
+         storage_path=key, source_creation_at="2026-11-01T00:00:00Z")
     checks = _checks(ready_root, store, ddb)
     assert checks["every media with an fbid is keyed by it"].ok
     assert checks["every manifest item is in the table"].ok
@@ -148,7 +148,7 @@ def test_cms_made_media_outside_cms_prefix_fails(ready_root: Path, tmp_path: Pat
     (store.root / key).parent.mkdir(parents=True)
     (store.root / key).write_bytes(b"\xff\xd8CMS")
     _put(ddb, "media", id="01JA", storage_path=key,
-         creation_at="2026-11-01T00:00:00Z")
+         source_creation_at="2026-11-01T00:00:00Z")
     check = _checks(ready_root, store, ddb)["every media with an fbid is keyed by it"]
     assert check.ok is False and "01JA" in check.detail
 
@@ -166,7 +166,7 @@ def test_a_second_workspace_load_still_validates(ready_root: Path, tmp_path: Pat
     (store.root / key).parent.mkdir(parents=True)
     (store.root / key).write_bytes(b"\xff\xd8OLD")
     _put(ddb, "media", id="old1", fbid="old1", storage_path=key,
-         creation_at="2026-10-26T00:00:00Z")
+         source_creation_at="2026-10-26T00:00:00Z")
 
     load(ready_root, "ws-1", store, ddb)
     checks = _checks(ready_root, store, ddb)

@@ -80,10 +80,10 @@ def _cms(t, kind: str, item_id: str, expr: str, values: dict | None = None) -> N
 
 
 def _media(fbid="900001", path="fb-exports/a/first/900001.jpg", created=T1,
-           album_id="111", loose_section=None, creation_at="2026-07-01T00:00:00Z",
+           album_id="111", loose_section=None, source_creation_at="2026-07-01T00:00:00Z",
            **refresh) -> Update:
     r = {"title": "FB title", "description": "first", "loaded_at": T1, "album_id": album_id,
-         "loose_section": loose_section, "creation_at": creation_at}
+         "loose_section": loose_section, "source_creation_at": source_creation_at}
     r.update(refresh)
     return Update("media", fbid, r, {"storage_path": path, "fbid": fbid, "created_at": created})
 
@@ -149,7 +149,7 @@ def test_overrides_survive_a_reload_on_floci(tables):
 def test_by_album_orders_an_albums_media_on_floci(tables):
     for fbid, ts in [("m2", "2026-07-02T00:00:00Z"), ("m3", "2026-07-03T00:00:00Z"),
                      ("m1", "2026-07-01T00:00:00Z")]:
-        dynamo.upsert(tables, _media(fbid, album_id="order-x", creation_at=ts))
+        dynamo.upsert(tables, _media(fbid, album_id="order-x", source_creation_at=ts))
     assert _query(tables, "by-album", "album_id", "order-x") == ["m1", "m2", "m3"]
 
 

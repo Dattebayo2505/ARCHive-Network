@@ -506,7 +506,7 @@
 	const pages = $derived(rows ? Math.max(1, Math.ceil(rows.total / rows.limit)) : 1);
 	const columns = $derived(
 		table === 'media'
-			? ['id', 'media_type', 'album_id', 'hashtags', 'description', 'creation_at', 'storage_path']
+			? ['id', 'media_type', 'album_id', 'hashtags', 'description', 'source_creation_at', 'storage_path']
 			: ['id', 'title', 'source', 'hashtags', 'date', 'description']
 	);
 

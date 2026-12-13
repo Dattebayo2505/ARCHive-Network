@@ -41,7 +41,7 @@ def _photo_row(**kw) -> MediaRow:
         title="G01",
         caption=None,
         uri="posts/media/HEADLINEONE_g01/g01.jpg",
-        creation_at=datetime(2026, 7, 1, 9, 0, tzinfo=UTC),
+        source_creation_at=datetime(2026, 7, 1, 9, 0, tzinfo=UTC),
         hashtag="ARCHEVT",
         hashtags=["ARCHEVT", "ArchersNetwork"],
         group="headline-one",
@@ -58,7 +58,7 @@ def _video_row(**kw) -> MediaRow:
         title=None,
         caption="Watch this clip",
         uri="posts/media/videos/v01.jpg",
-        creation_at=datetime(2026, 7, 2, 9, 0, tzinfo=UTC),
+        source_creation_at=datetime(2026, 7, 2, 9, 0, tzinfo=UTC),
         hashtag="ARCHENT",
         hashtags=["ARCHENT"],
         group="videos",
@@ -119,6 +119,7 @@ def test_no_cms_or_retired_attribute_is_ever_written():
     for u in (album_update(_album_row(), NOW), media_update(_photo_row(), "k", "ws", NOW)):
         assert not (set(u.refresh) | set(u.set_once)) & (CMS_OWNED | RETIRED)
     assert {"PK", "SK", "GSI1PK", "GSI1SK", "GSI2PK", "GSI3PK", "GSI3SK"} <= RETIRED
+    assert "creation_at" in RETIRED  # renamed source_creation_at
     assert "featured_pk" in CMS_OWNED
 
 
@@ -131,10 +132,10 @@ def test_media_carries_its_own_id_and_no_source():
 
 
 def test_anchored_media_has_an_album_id_and_no_loose_section():
-    u = media_update(_photo_row(fb_album_id="111", creation_at=NOW), "k", "ws", NOW)
+    u = media_update(_photo_row(fb_album_id="111", source_creation_at=NOW), "k", "ws", NOW)
     assert u.refresh["album_id"] == "111"
     assert u.refresh["loose_section"] is None  # REMOVEd, so it stays out of by-section
-    assert u.refresh["creation_at"] == "2026-11-02T03:04:05Z"
+    assert u.refresh["source_creation_at"] == "2026-11-02T03:04:05Z"
 
 
 def test_anchored_media_reads_description_and_hashtags_from_its_album():
@@ -156,9 +157,9 @@ def test_loose_media_has_a_loose_section():
     assert untagged.refresh["loose_section"] == "uncategorized"
 
 
-def test_media_without_creation_at_removes_it():
-    u = media_update(_photo_row(creation_at=None), "k", "ws", NOW)
-    assert u.refresh["creation_at"] is None
+def test_media_without_source_creation_at_removes_it():
+    u = media_update(_photo_row(source_creation_at=None), "k", "ws", NOW)
+    assert u.refresh["source_creation_at"] is None
 
 
 def test_empty_hashtags_are_removed_not_stored_empty():

@@ -23,7 +23,7 @@ def _get(ddb, kind: str, item_id: str) -> dict:
 def _media(fbid="900001", description="first", path="fb-exports/a/first/900001.jpg",
            created=T1, loaded=T1, **extra) -> Update:
     refresh = {"title": "FB title", "description": description, "loaded_at": loaded,
-               "album_id": "111", "creation_at": "2026-07-01T00:00:00Z"}
+               "album_id": "111", "source_creation_at": "2026-07-01T00:00:00Z"}
     refresh.update(extra)
     return Update("media", fbid, refresh, {"storage_path": path, "fbid": fbid,
                                            "created_at": created})

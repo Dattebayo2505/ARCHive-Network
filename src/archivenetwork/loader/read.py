@@ -43,7 +43,7 @@ class MediaRow:
     # `AlbumRow.caption`; only album-less media (videos, legacy unanchored) fills it in.
     caption: str | None
     uri: str  # 'posts/media/...' — both the path under ready/ and the original_fb_uri
-    creation_at: datetime | None
+    source_creation_at: datetime | None
     hashtag: str | None = None
     group: str = "unanchored"  # the object-key's second segment: album slug | videos | unanchored
     hashtags: list[str] = field(default_factory=list)  # the album's list when anchored
@@ -196,7 +196,7 @@ def read_ready(ready_root: Path) -> ReadResult:
                 title=_clean(p.get("title")),
                 caption=None,  # inherits the album's; the override is for album-less media
                 uri=p["uri"],
-                creation_at=epoch_to_dt(ts) if ts else None,
+                source_creation_at=epoch_to_dt(ts) if ts else None,
                 hashtag=album_tag,
                 hashtags=list(tags),
                 group=album_group,
@@ -222,7 +222,7 @@ def read_ready(ready_root: Path) -> ReadResult:
             title=hit.get("title"),
             caption=None if album_id in known_albums else own_caption,
             uri=hit["uri"],
-            creation_at=epoch_to_dt(ts) if ts else None,
+            source_creation_at=epoch_to_dt(ts) if ts else None,
             hashtag=canonical_tag(own_tags),
             hashtags=list(own_tags),
             group="videos" if video else "unanchored",
@@ -240,7 +240,7 @@ def read_ready(ready_root: Path) -> ReadResult:
             title=_clean(video.get("title")),
             caption=_clean(video.get("description")),
             uri=video["uri"],
-            creation_at=epoch_to_dt(ts) if ts else None,
+            source_creation_at=epoch_to_dt(ts) if ts else None,
             hashtag=canonical_tag(_tags(video.get("description"))),
             hashtags=_tags(video.get("description")),
             group="videos",
@@ -261,16 +261,16 @@ def read_ready(ready_root: Path) -> ReadResult:
             title=_clean(rec.get("title")),
             caption=None,  # never posted -> there is no post body to hoist
             uri=rec["uri"],
-            creation_at=epoch_to_dt(ts) if ts else None,
+            source_creation_at=epoch_to_dt(ts) if ts else None,
         )
 
     # An album's date is its earliest media timestamp.
     earliest: dict[str, datetime] = {}
     for m in media.values():
-        if m.fb_album_id and m.creation_at:
+        if m.fb_album_id and m.source_creation_at:
             current = earliest.get(m.fb_album_id)
-            if current is None or m.creation_at < current:
-                earliest[m.fb_album_id] = m.creation_at
+            if current is None or m.source_creation_at < current:
+                earliest[m.fb_album_id] = m.source_creation_at
     for a in albums:
         a.date = earliest.get(a.fb_album_id)
 
