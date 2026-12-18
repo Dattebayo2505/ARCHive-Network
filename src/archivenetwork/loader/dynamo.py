@@ -61,6 +61,7 @@ class TableSpec:
     hash: str
     range: str | None = None
     indexes: tuple[Index, ...] = ()
+    ttl: str | None = None  # the TTL attribute (epoch seconds), enabled when the table is created
 
 
 TABLES: dict[str, TableSpec] = {
@@ -94,6 +95,8 @@ TABLES: dict[str, TableSpec] = {
     "channel": TableSpec("channel", "id"),
     "service": TableSpec("service", "id"),
     "users": TableSpec("users", "id"),
+    # The CMS's login limiter; written only by the CMS, never granted to the loader's role.
+    "login-attempt": TableSpec("login-attempt", "id", ttl="expires_at"),
 }
 KINDS: tuple[str, ...] = tuple(TABLES)
 # The tables the loader's role may describe and scan on AWS (spec §3.3); never users (D5).
@@ -279,6 +282,11 @@ def create_tables(t: Tables) -> list[str]:
     # Wait after issuing every create, so the tables come up in parallel.
     for kind in created:
         t.client.get_waiter("table_exists").wait(TableName=t.name(kind), WaiterConfig=_WAITER)
+        if TABLES[kind].ttl:
+            t.client.update_time_to_live(
+                TableName=t.name(kind),
+                TimeToLiveSpecification={"Enabled": True, "AttributeName": TABLES[kind].ttl},
+            )
     return created
 
 

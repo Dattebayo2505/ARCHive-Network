@@ -77,7 +77,7 @@ def test_table_names_follow_the_prefix():
 
 def test_tables_cover_every_kind_in_order():
     assert tuple(dynamo.TABLES) == dynamo.KINDS
-    assert len(dynamo.KINDS) == 11
+    assert len(dynamo.KINDS) == 12
 
 
 def _key_schema(hash_: str, range_: str | None) -> list[dict]:
@@ -95,6 +95,11 @@ def test_created_tables_match_the_spec(ddb):
         assert gsis == {ix.name: _key_schema(ix.hash, ix.range) for ix in spec.indexes}, kind
         if not spec.indexes:
             assert not desc.get("GlobalSecondaryIndexes"), kind  # moto returns [], AWS omits it
+        ttl = ddb.client.describe_time_to_live(TableName=ddb.name(kind))["TimeToLiveDescription"]
+        if spec.ttl:
+            assert ttl["TimeToLiveStatus"] == "ENABLED" and ttl["AttributeName"] == spec.ttl, kind
+        else:
+            assert ttl["TimeToLiveStatus"] == "DISABLED", kind
 
 
 def test_no_table_has_pk_sk_or_gsi_attributes(ddb):
