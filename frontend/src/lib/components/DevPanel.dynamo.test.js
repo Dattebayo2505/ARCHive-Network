@@ -250,7 +250,7 @@ describe('the DynamoDB tables', () => {
 		await screen.findByText("The tables don't exist yet");
 		await fireEvent.click(screen.getByRole('button', { name: 'Create tables' }));
 		await waitFor(() => expect(api.devTablesCreate).toHaveBeenCalledWith('local', false));
-		await screen.findByText('Created 11 tables.');
+		await screen.findByText('Created 12 tables.');
 	});
 
 	it('names the missing tables', async () => {
@@ -258,7 +258,7 @@ describe('the DynamoDB tables', () => {
 			status({ table_exists: false, missing: ['credit'], counts: {}, endpoint: ENDPOINT })
 		);
 		const { container } = render(DevPanel);
-		await screen.findByText('1 of 11 tables is missing');
+		await screen.findByText('1 of 12 tables is missing');
 		expect(container.textContent).toContain('p-credit');
 		const credit = [...screen.getByTestId('table-list').querySelectorAll('li')].find((li) =>
 			li.textContent.includes('p-credit')
@@ -278,7 +278,7 @@ describe('the DynamoDB tables', () => {
 		await renderOn('local');
 		const list = screen.getByTestId('table-list');
 		for (const name of Object.values(status().tables)) expect(list.textContent).toContain(name);
-		expect(list.querySelectorAll('li')).toHaveLength(11);
+		expect(list.querySelectorAll('li')).toHaveLength(12);
 	});
 
 	it('offers Reset and Delete tables on floci', async () => {
@@ -300,7 +300,7 @@ describe('the DynamoDB tables', () => {
 		);
 		localStorage.setItem('archive-env', 'dev');
 		render(DevPanel);
-		await screen.findByText('1 of 11 tables is missing');
+		await screen.findByText('1 of 12 tables is missing');
 		expect(screen.queryByRole('button', { name: 'Create tables' })).toBeNull();
 		expect(screen.getByText(/created by hand/)).toBeTruthy();
 	});

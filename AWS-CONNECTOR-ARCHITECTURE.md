@@ -104,9 +104,9 @@ are skipped, and items are updated in place.
 
 ## 4. DynamoDB (`loader/items.py`, `loader/dynamo.py`)
 
-- **11 tables per environment, one per item type**, named `<table_prefix>-<type>`: `album`,
+- **12 tables per environment, one per item type**, named `<table_prefix>-<type>`: `album`,
   `media`, `credit`, `featuring`, `staffer`, `staff-term`, `department`, `category`, `channel`,
-  `service` and `users`. Their exact keys and GSIs are defined once, in `dynamo.TABLES`. The
+  `service`, `users` and `login-attempt` (the CMS's login limiter, TTL on `expires_at`). Their exact keys and GSIs are defined once, in `dynamo.TABLES`. The
   loader writes
   **album and media only**. The rest are CMS-written.
 - **Writes are `UpdateItem` only.** The loader never uses `PutItem`, `BatchWriteItem` or
@@ -120,7 +120,7 @@ are skipped, and items are updated in place.
 - **The probe** keeps "is the endpoint up?" apart from "which tables are missing?" and "did
   DynamoDB refuse?". So the panel never offers *Create tables* for what is really a permissions or
   login problem. On AWS it checks only the five tables the loader reads (album, media, credit,
-  featuring, staffer); on floci, all 11.
+  featuring, staffer); on floci, all 12.
 
 ## 5. The AWS account (built by hand)
 
@@ -130,7 +130,7 @@ The account is built by hand in the console, following the
 - Identity Center with `Admins` and `Curators` groups;
 - the `Curators` permission set scoped to both environments' tables and buckets;
 - private, versioned, encrypted buckets;
-- the 11 tables per prefix with PITR;
+- the 12 tables per prefix with PITR;
 - a budget alarm.
 
 Because the same group reaches both environments, IAM cannot stop a curator writing to `prod`.

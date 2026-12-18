@@ -55,7 +55,8 @@ export const KINDS = [
 	'category',
 	'channel',
 	'service',
-	'users'
+	'users',
+	'login-attempt'
 ];
 
 export function status(over = {}, prefix = 'p') {

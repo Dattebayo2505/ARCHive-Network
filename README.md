@@ -225,7 +225,7 @@ the short contract the app relies on:
     the CMS. Its `Curators` permission set covers both environments and nothing else in the
     account.
 - **What the `Curators` permission set allows:**
-  - DynamoDB on all 11 tables of each prefix (`archers-network-dev-*`, `archers-network-prod-*`,
+  - DynamoDB on all 12 tables of each prefix (`archers-network-dev-*`, `archers-network-prod-*`,
     plus `/index/*`): the app needs `GetItem`, `BatchGetItem`, `UpdateItem`, `Scan` and
     `DescribeTable`, and the CMS needs its own writes.
   - S3 on both media buckets: `ListBucket`, plus `GetObject`, `PutObject` and
@@ -233,7 +233,7 @@ the short contract the app relies on:
 - **Buckets** `archers-network-media-dev` and `archers-network-media-prod`: Block Public Access on,
   versioning on, and default encryption. On **dev only**, a lifecycle rule expires noncurrent
   versions after 7 days.
-- **Tables:** all 11 per prefix, exactly as `TABLES` in `src/archivenetwork/loader/dynamo.py` defines them
+- **Tables:** all 12 per prefix, exactly as `TABLES` in `src/archivenetwork/loader/dynamo.py` defines them
   (keys and GSIs), on-demand, with point-in-time recovery on.
 - **A budget alarm** (about USD 5).
 - A **personal** account for alpha testing has the same shape with one user; add it to

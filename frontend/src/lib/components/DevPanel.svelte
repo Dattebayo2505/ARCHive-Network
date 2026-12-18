@@ -345,7 +345,7 @@
 		status = next;
 	}
 
-	// A probe's `tables` holds only the probed kinds: all 11 on floci, the 5 loader tables on AWS.
+	// A probe's `tables` holds only the probed kinds: all 12 on floci, the 5 loader tables on AWS.
 	const tableTotal = (p) => Object.keys(p?.tables ?? {}).length;
 	const missingNames = (p) => (p?.missing ?? []).map((k) => p.tables?.[k] ?? k).join(', ');
 
@@ -399,7 +399,7 @@
 		runTable(
 			() => devTablesCreate(env.name, true),
 			'table-reset',
-			() => 'Reset all 11 tables; they are empty.'
+			() => 'Reset all 12 tables; they are empty.'
 		);
 
 	const deleteTable = () =>
@@ -1485,7 +1485,7 @@
 <ConfirmDialog
 	open={confirmReset}
 	title="Reset the tables?"
-	message="This deletes all 11 {status?.prefix}-* tables and recreates them empty. Items are lost, including any simulated CMS edits; the files already in the object store are left alone. Your export and ready folder are untouched."
+	message="This deletes all 12 {status?.prefix}-* tables and recreates them empty. Items are lost, including any simulated CMS edits; the files already in the object store are left alone. Your export and ready folder are untouched."
 	confirmLabel="Delete and recreate"
 	cancelLabel="Cancel"
 	destructive
@@ -1499,7 +1499,7 @@
 <ConfirmDialog
 	open={confirmDeleteTable}
 	title="Delete the {status?.prefix}-* tables?"
-	message="This deletes all 11 tables and every item in them. The files already in the object store, your export, and your ready folder are all left alone. You can create them again from this panel."
+	message="This deletes all 12 tables and every item in them. The files already in the object store, your export, and your ready folder are all left alone. You can create them again from this panel."
 	confirmLabel="Delete tables"
 	cancelLabel="Cancel"
 	destructive

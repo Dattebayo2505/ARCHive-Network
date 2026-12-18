@@ -531,7 +531,7 @@ export async function devTables(env, fetchFn = fetch) {
 	}
 }
 
-/** Create the missing tables (emulator only); `reset` drops and recreates all 11 empty. */
+/** Create the missing tables (emulator only); `reset` drops and recreates all 12 empty. */
 export async function devTablesCreate(env, reset = false, fetchFn = fetch) {
 	const res = await fetchFn(url(`/api/dev/tables?${envQs(env)}`), {
 		method: 'POST',
@@ -541,7 +541,7 @@ export async function devTablesCreate(env, reset = false, fetchFn = fetch) {
 	return { ok: res.ok, status: res.status, body: await bodyOf(res) };
 }
 
-/** Delete all 11 tables (emulator only) — destructive, takes every item with them. */
+/** Delete all 12 tables (emulator only) — destructive, takes every item with them. */
 export async function devTablesDelete(env, fetchFn = fetch) {
 	const res = await fetchFn(url(`/api/dev/tables?${envQs(env)}`), { method: 'DELETE' });
 	return { ok: res.ok, status: res.status, body: await bodyOf(res) };

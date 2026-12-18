@@ -2,7 +2,7 @@
 
 Every route takes a required `?env=` and works on that env's `Tables` and `S3Storage`, so the
 panel's reading and its Publish always point at the same place. `/api/dev/tables` probes, creates
-(or resets) and deletes all 11 tables, on an emulator only; rows and validate need every probed
+(or resets) and deletes all 12 tables, on an emulator only; rows and validate need every probed
 table. Publishing lives in `routes_publish`.
 
 Handlers call `_tables()` / `_storage()` in their bodies, never through `Depends`: tests
@@ -141,7 +141,7 @@ def tables_status(request: Request, env: str = Query(...)) -> dict:
 def tables_create(
     request: Request, env: str = Query(...), body: TableRequest | None = None
 ) -> dict:
-    """Create the missing tables (only those), or with `reset` drop and recreate all 11."""
+    """Create the missing tables (only those), or with `reset` drop and recreate all 12."""
     require_json(request)
     target, t, _ = _reachable_tables(request, env)
     reset = bool(body and body.reset)
@@ -160,7 +160,7 @@ def tables_create(
 
 @router.delete("/api/dev/tables")
 def tables_delete(request: Request, env: str = Query(...)) -> dict:
-    """Destructive: drops all 11 tables, every item with them. Emulator only."""
+    """Destructive: drops all 12 tables, every item with them. Emulator only."""
     target, t, _ = _reachable_tables(request, env)
     try:
         with aws_errors(target):

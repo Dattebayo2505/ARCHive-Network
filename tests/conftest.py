@@ -302,7 +302,7 @@ def _scratch_prefix() -> str:
 
 @pytest.fixture
 def ddb(monkeypatch):
-    """Fresh scratch tables (all 11) inside moto. Never skips: moto needs no server."""
+    """Fresh scratch tables (all 12) inside moto. Never skips: moto needs no server."""
     import boto3
     from moto import mock_aws
 
