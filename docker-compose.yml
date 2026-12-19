@@ -1,38 +1,28 @@
-# The local floci emulator: the S3 bucket AND the DynamoDB tables of the `local` environment
-# (environments.toml), both on one port. It is the Dev panel's default Publish target.
+# The local floci emulator: DynamoDB + S3 on one port, shared by ARCHiveNetwork, arch-cms and
+# arch-backend. Master copy: arch-shared-config floci/docker-compose.yml; each project holds an
+# unchanged copy, and any one of them can start it with `docker compose up -d`.
 #
-# floci is LocalStack-compatible, so at the boto3 level the only difference from real AWS is
-# an `endpoint_url` override (see `loader/envclients.py` and `loader/storage.py`). Bring it up
-# with `docker compose up -d`; the Dev panel can also start / restart / stop it.
-#
-# The port MUST match `endpoint_url` of the floci env in environments.toml
-# (default http://127.0.0.1:4566).
+# The port MUST match each tool's endpoint (default http://127.0.0.1:4566).
+
+# Fixed, so every project's copy drives the same container instead of colliding on its name.
+name: archers-network
+
 services:
   floci:
-    # Pinned: compose never re-pulls `latest`, so a floating tag silently goes stale. Bump it on
-    # purpose (DynamoDB persistence needs >= 2.0); 2.4.0 is multi-arch (amd64 + arm64).
     image: floci/floci:2.4.0
-    container_name: archivenetwork-floci
+    container_name: archers-network-floci
     ports:
       - '4566:4566'
     environment:
-      # LOAD-BEARING, and easy to miss: the image ships with FLOCI_STORAGE_PERSISTENT_PATH
-      # already set to /app/data, so the bind-mount below *looks* sufficient — but floci
-      # defaults to `Storage: memory` and writes nothing to that path. Uploaded objects then
-      # vanish on every restart, which the Dev panel's Restart and Rebuild buttons make a
-      # one-click action. Verified by the boot line, which must read
-      # `EmulatorLifecycle] Storage: persistent  Path: /app/data`.
+      # Load-bearing: floci defaults to in-memory storage even with a data mount, so objects vanish
+      # on restart. The boot line must read `Storage: persistent  Path: /app/data`.
       FLOCI_STORAGE_MODE: persistent
     volumes:
-      # Under workspace/ so it lands with every other piece of runtime data, and is already
-      # gitignored. Objects survive a container restart; delete the directory to start clean.
-      - ./workspace/floci-data:/app/data
-      # The Floci UI (http://127.0.0.1:4566/_floci/ui) is NOT served by this container — floci
-      # starts it as a *sibling* container, so it needs to reach the host container runtime.
-      # Without this mount the UI page renders "Floci UI unavailable ... java.net.SocketException:
-      # No such file or directory"; the S3 API is unaffected, which is why Publish still succeeds.
-      # Docker Desktop (Windows/macOS) special-cases this path even though the host endpoint is a
-      # named pipe, so the literal unix path is correct on every platform. On SELinux hosts append
-      # ':z' (or run with '--security-opt label=disable').
+      # A named volume, so the data is the same whichever project started floci.
+      - floci-data:/app/data
       - /var/run/docker.sock:/var/run/docker.sock
     restart: unless-stopped
+
+volumes:
+  floci-data:
+    name: archers-network-floci-data

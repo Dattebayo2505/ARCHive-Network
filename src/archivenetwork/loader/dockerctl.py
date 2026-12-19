@@ -29,7 +29,7 @@ from ..config import PROJECT_ROOT
 # `compose ps` JSON. `tests/test_compose_floci.py` pins both.
 COMPOSE_FILE = PROJECT_ROOT / "docker-compose.yml"
 SERVICE = "floci"
-CONTAINER_NAME = "archivenetwork-floci"
+CONTAINER_NAME = "archers-network-floci"
 
 Action = Literal["start", "restart", "stop", "rebuild"]
 
@@ -45,7 +45,7 @@ _TIMEOUTS: dict[str, float] = {
 
 # `stop`, not `down`: `down` removes the container, so the next Start pays full creation cost
 # and the panel loses the "exited" state that tells it Restart is even meaningful. Data lives
-# in a bind mount either way, so neither is destructive.
+# in a named volume either way, so neither is destructive.
 _ARGV: dict[str, list[str]] = {
     "start": ["compose", "-f", "{compose}", "up", "-d", SERVICE],
     "restart": ["compose", "-f", "{compose}", "restart", SERVICE],

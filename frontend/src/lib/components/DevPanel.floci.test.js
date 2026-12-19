@@ -93,7 +93,7 @@ describe('the container controls', () => {
 			body: {
 				action: 'stop',
 				ok: true,
-				output: 'Container archivenetwork-floci Stopped',
+				output: 'Container archers-network-floci Stopped',
 				docker: dockerState({ container: 'exited', running: false })
 			}
 		});

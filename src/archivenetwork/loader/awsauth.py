@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import boto3
+from botocore import UNSIGNED
 from botocore.config import Config as BotoConfig
 from botocore.exceptions import BotoCoreError, ClientError, ProfileNotFound
 
@@ -42,10 +43,13 @@ PREVIEW_SECONDS = 900  # a presigned row preview's lifetime (routes_dev)
 CREDENTIAL_MARGIN = PREVIEW_SECONDS
 TOKEN_MARGIN = 60  # treat an access token as expired a minute early
 # The same bounds as the env clients: an offline machine must not wait out 60 s x legacy retries.
+# UNSIGNED: every sso-oidc / sso call is unsigned (GetRoleCredentials carries the bearer token),
+# and it stops botocore resolving the machine's ~/.aws credential chain at client creation.
 AUTH_CONFIG = BotoConfig(
     connect_timeout=ENDPOINT_CONNECT_TIMEOUT,
     read_timeout=ENDPOINT_READ_TIMEOUT,
     retries={"mode": "standard", "total_max_attempts": 2},
+    signature_version=UNSIGNED,
 )
 # Refresh-token answers that mean the login is really gone; anything else is transient.
 DEAD_REFRESH = frozenset({
@@ -144,6 +148,9 @@ class AuthManager:
 
     def _oidc(self, env: Env):
         return self._client("sso-oidc", region_name=env.sso.region, config=AUTH_CONFIG)
+
+    def _sso(self, env: Env):
+        return self._client("sso", region_name=env.sso.region, config=AUTH_CONFIG)
 
     @staticmethod
     def _require_sso(env: Env) -> None:
@@ -325,9 +332,7 @@ class AuthManager:
             if token is None:
                 raise SignedOut(env.name)
             try:
-                return self._client(
-                    "sso", region_name=sso.region, config=AUTH_CONFIG
-                ).get_role_credentials(
+                return self._sso(env).get_role_credentials(
                     roleName=sso.role_name, accountId=sso.account_id, accessToken=token
                 )
             except ClientError as exc:

@@ -326,6 +326,40 @@ def test_identity_center_clients_use_bounded_timeouts(tmp_path, fakes, clock):
         assert cfg.retries["total_max_attempts"] <= 3, s
 
 
+def test_identity_center_clients_are_unsigned(tmp_path, fakes, clock):
+    # Unsigned clients never resolve the machine's credential chain (see the next test).
+    from botocore import UNSIGNED
+
+    seen: list[dict] = []
+
+    def factory(svc, **kw):
+        seen.append({"svc": svc, **kw})
+        return fakes[svc]
+
+    auth = AuthManager(tmp_path / "sso", client_factory=factory, clock=clock)
+    env = _env()
+    _sign_in(auth, fakes, env)
+    auth.session(env)
+    assert seen and all(s["config"].signature_version is UNSIGNED for s in seen)
+
+
+def test_sign_in_ignores_the_machines_aws_profiles(tmp_path, monkeypatch):
+    # Regression: an `aws login` default profile made botocore demand botocore[crt] at sign-in.
+    import boto3
+
+    cfg = tmp_path / "aws-config"
+    cfg.write_text("[default]\nlogin_session = arn:aws:iam::111122223333:root\n", encoding="utf-8")
+    monkeypatch.setenv("AWS_CONFIG_FILE", str(cfg))
+    monkeypatch.setenv("AWS_SHARED_CREDENTIALS_FILE", str(tmp_path / "no-credentials"))
+    for var in ("AWS_PROFILE", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN"):
+        monkeypatch.delenv(var, raising=False)
+    monkeypatch.setattr(boto3, "DEFAULT_SESSION", None)
+
+    auth = AuthManager(tmp_path / "sso")  # the real boto3.client factory
+    assert auth._oidc(_env()) is not None
+    assert auth._sso(_env()) is not None
+
+
 def test_one_start_url_in_flight_never_blocks_another(auth, fakes):
     # M1: the lock is per start URL, so a stalled sign-in can't hold up an unrelated org.
     import threading

@@ -972,7 +972,7 @@
 							Rebuild re-pulls <code class="rounded bg-surface-200 px-1 py-0.5 font-mono"
 								>floci/floci</code
 							> and re-creates the container. Published objects live in
-							<code class="rounded bg-surface-200 px-1 py-0.5 font-mono">workspace/floci-data/</code> and
+							the Docker volume <code class="rounded bg-surface-200 px-1 py-0.5 font-mono">archers-network-floci-data</code> and
 							survive all four actions.
 						</p>
 

@@ -60,7 +60,7 @@ def test_status_separates_installed_engine_and_container(client, monkeypatch):
     assert body["running"] is False
     assert body["exists"] is True
     assert body["container"] == "exited"
-    assert body["container_name"] == "archivenetwork-floci"
+    assert body["container_name"] == "archers-network-floci"
 
 
 @pytest.mark.parametrize("action", ["start", "restart", "stop", "rebuild"])

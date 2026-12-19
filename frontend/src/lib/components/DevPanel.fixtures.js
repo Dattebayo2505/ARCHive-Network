@@ -123,7 +123,7 @@ export const dockerState = (over = {}) => ({
 	running: true,
 	exists: true,
 	service: 'floci',
-	container_name: 'archivenetwork-floci',
+	container_name: 'archers-network-floci',
 	reason: null,
 	...over
 });
