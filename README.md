@@ -280,10 +280,9 @@ starts its own throwaway floci container at the pinned version, and **skips** cl
 Docker is unreachable, so watch the skip count: a skipped test is not a passing one. No tier ever
 touches a configured environment's tables; the fixtures use a separate `-test` prefix.
 
-> **Known-red on `main` (1, frontend):** `WorkspaceList.test.js > requires two steps before
-> calling onRemove`. On Node 25+ run the frontend tests as
-> `NODE_OPTIONS=--no-experimental-webstorage npm run test`, or every test that touches
-> `localStorage` fails too.
+The frontend suite is green on Node 26 with a plain `npm run test`: Node 25+ has its own
+`localStorage` global, which would hide jsdom's, so `vitest.config.js` starts the test workers
+with Node's web storage turned off.
 
 ## Where things live
 
