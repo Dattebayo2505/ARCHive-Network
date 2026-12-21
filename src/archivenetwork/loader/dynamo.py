@@ -101,9 +101,9 @@ TABLES: dict[str, TableSpec] = {
 KINDS: tuple[str, ...] = tuple(TABLES)
 # The tables the loader's role may describe and scan on AWS; never users (Official-Schema D5).
 LOADER_KINDS: tuple[str, ...] = ("album", "media", "credit", "featuring", "staffer")
-# Uniqueness guards share their type's table under `id = UNIQUE#<attr>#<normalized>`.
+# Uniqueness guards share their type's table under `id = UNIQUE#<attr>#<normalized>` (schema §4.1).
 GUARD_PREFIX = "UNIQUE#"
-GUARDED = frozenset({"staffer", "service", "users"})
+GUARDED = frozenset({"staffer", "service", "users", "department"})
 
 
 @dataclass(frozen=True)

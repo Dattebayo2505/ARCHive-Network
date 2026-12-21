@@ -326,6 +326,16 @@ def test_counts_and_scans_skip_guard_items(ddb):
     assert [i["id"] for i in dynamo.scan_items(ddb, "staffer")] == ["s1"]
 
 
+def test_a_department_name_guard_is_not_counted_as_a_department(ddb):
+    # Official-Schema §3.7: the CMS keeps department names unique with a UNIQUE# item in the table.
+    department = ddb.name("department")
+    ddb.client.put_item(TableName=department, Item={"id": {"S": "UNIQUE#name#tmd"},
+                                                    "department_id": {"S": "d1"}})
+    ddb.client.put_item(TableName=department, Item={"id": {"S": "d1"}, "name": {"S": "TMD"}})
+    assert dynamo.counts(ddb)["department"] == 1
+    assert [i["id"] for i in dynamo.scan_items(ddb, "department")] == ["d1"]
+
+
 def test_scan_items_returns_plain_python(ddb):
     dynamo.upsert(ddb, _media(hashtags=["ARCHEVT"]))
     _cms(ddb, "media", "900001", "SET overrides = :o, is_featured = :f, n = :n",
