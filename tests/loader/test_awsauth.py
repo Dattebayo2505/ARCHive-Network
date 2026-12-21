@@ -283,11 +283,11 @@ def test_floci_env_is_always_signed_in(auth):
         auth.start_login(env)
 
 
-# --- review round 1 ----------------------------------------------------------------------
+# --- regressions found in review ---------------------------------------------------------
 
 
 def test_forbidden_role_credentials_are_not_assigned_not_signed_out(auth, fakes):
-    # I1: an unassigned role (or a typo'd account_id) is a permission problem; reporting it as
+    # An unassigned role (or a typo'd account_id) is a permission problem; reporting it as
     # signed out sent the volunteer round the sign-in loop forever.
     from archivenetwork.loader.awsauth import NotAssigned
 
@@ -308,7 +308,7 @@ def test_forbidden_role_credentials_are_not_assigned_not_signed_out(auth, fakes)
 
 
 def test_identity_center_clients_use_bounded_timeouts(tmp_path, fakes, clock):
-    # M1: botocore's default 60 s connect x legacy retries could stall every sign-in call.
+    # botocore's default 60 s connect x legacy retries could stall every sign-in call.
     seen: list[dict] = []
 
     def factory(svc, **kw):
@@ -361,7 +361,7 @@ def test_sign_in_ignores_the_machines_aws_profiles(tmp_path, monkeypatch):
 
 
 def test_one_start_url_in_flight_never_blocks_another(auth, fakes):
-    # M1: the lock is per start URL, so a stalled sign-in can't hold up an unrelated org.
+    # The lock is per start URL, so a stalled sign-in can't hold up an unrelated org.
     import threading
 
     other = _env("other", start_url="https://d-other.awsapps.com/start", account="999900001111")
@@ -408,7 +408,7 @@ def test_a_dead_refresh_token_is_dropped(auth, fakes, clock, tmp_path, dead):
     "EndpointConnectionError", "ThrottlingException", "InternalServerException",
 ])
 def test_a_transport_failure_during_refresh_keeps_the_login(auth, fakes, clock, tmp_path, exc):
-    # M2: a moment offline must not force a full re-sign-in.
+    # A moment offline must not force a full re-sign-in.
     from botocore.exceptions import BotoCoreError, EndpointConnectionError
 
     env = _env()
@@ -427,7 +427,7 @@ def test_a_transport_failure_during_refresh_keeps_the_login(auth, fakes, clock, 
 
 
 def test_unauthorized_role_credentials_drop_the_revoked_access_token(auth, fakes, tmp_path):
-    # M7: otherwise state() kept answering signed_in from the dead token.
+    # Otherwise state() kept answering signed_in from the dead token.
     env = _env()
     _sign_in(auth, fakes, env)
 
@@ -444,7 +444,7 @@ def test_unauthorized_role_credentials_drop_the_revoked_access_token(auth, fakes
 
 
 def test_role_keys_outlive_a_preview_url(auth, fakes, clock):
-    # M8: a presigned preview lasts PREVIEW_SECONDS, so keys are refreshed with that much left.
+    # A presigned preview lasts PREVIEW_SECONDS, so keys are refreshed with that much left.
     from archivenetwork.loader.awsauth import PREVIEW_SECONDS
 
     env = _env()
@@ -459,11 +459,8 @@ def test_role_keys_outlive_a_preview_url(auth, fakes, clock):
     assert len(fakes["sso"].calls) == 2
 
 
-# --- review round 2 ----------------------------------------------------------------------
-
-
 def test_a_revoked_access_token_is_refreshed_in_the_same_call(auth, fakes, tmp_path):
-    # Round 2: raising SignedOut first made the panel flash "expired" until the next re-list.
+    # Raising SignedOut first made the panel flash "expired" until the next re-list.
     env = _env()
     _sign_in(auth, fakes, env)
     real = fakes["sso"].get_role_credentials
@@ -485,7 +482,7 @@ def test_a_revoked_access_token_is_refreshed_in_the_same_call(auth, fakes, tmp_p
 
 
 def test_the_cache_file_is_created_owner_only(auth, fakes, monkeypatch):
-    # Round 2: created 0600 from the start, never briefly world-readable before a chmod.
+    # Created 0600 from the start, never briefly world-readable before a chmod.
     import os
 
     from archivenetwork.loader import awsauth

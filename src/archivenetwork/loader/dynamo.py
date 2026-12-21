@@ -99,7 +99,7 @@ TABLES: dict[str, TableSpec] = {
     "login-attempt": TableSpec("login-attempt", "id", ttl="expires_at"),
 }
 KINDS: tuple[str, ...] = tuple(TABLES)
-# The tables the loader's role may describe and scan on AWS (spec §3.3); never users (D5).
+# The tables the loader's role may describe and scan on AWS; never users (Official-Schema D5).
 LOADER_KINDS: tuple[str, ...] = ("album", "media", "credit", "featuring", "staffer")
 # Uniqueness guards share their type's table under `id = UNIQUE#<attr>#<normalized>`.
 GUARD_PREFIX = "UNIQUE#"

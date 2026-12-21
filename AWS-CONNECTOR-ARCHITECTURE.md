@@ -5,8 +5,7 @@ bucket plus one set of DynamoDB tables, reached as one identity. The same code p
 local floci emulator and real AWS. Only the environment's *kind* (`floci` or `aws`) changes how
 its clients are built. The database is **DynamoDB** (decided 2026-10-30, §3).
 
-Design spec: `docs/superpowers/specs/2026-11-07-aws-environments-design.md` (private docs). This
-file is the public summary.
+This file is the public summary of the design.
 
 ---
 

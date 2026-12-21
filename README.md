@@ -287,10 +287,8 @@ touches a configured environment's tables; the fixtures use a separate `-test` p
 
 ## Where things live
 
-- `src/archivenetwork/` — the FastAPI backend package (see `docs/ARCHITECTURE.md`).
+- `src/archivenetwork/` — the FastAPI backend package.
 - `frontend/` — the SvelteKit UI.
-- `docs/` — design and planning: `PRODUCT.md`, `DESIGN.md`, `PLAN.md`,
-  `Pipeline.md`, `Pipeline-Process.md`, and `ARCHITECTURE.md`.
 - `workspace/` — all generated output (imports, per-workspace state, the built
   `ready/` folder); gitignored.
 - `vendor/` — the committed cross-platform zip extractors (`7za.exe`, `7zz_mac`, `7zzs_x64`, `7zzs_x32`).

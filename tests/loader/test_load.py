@@ -190,7 +190,7 @@ def test_orphan_uri_is_reported_and_never_inserted(ready_root: Path, tmp_path: P
 
 
 def test_cms_edit_survives_a_rename_and_reload(ready_root: Path, tmp_path: Path, ddb):
-    """Spec §8 regression: load, CMS edit, rename + reload, and every CMS attribute is intact."""
+    """Regression: load, CMS edit, rename + reload, and every CMS attribute is intact."""
     store = LocalStorage(tmp_path / "store")
     load(ready_root, "ws-1", store, ddb)
     _cms(ddb, "media", "g01",
@@ -388,7 +388,7 @@ def test_a_bare_403_from_the_head_check_aborts_too(ready_root: Path, tmp_path: P
 ])
 def test_a_lost_connection_or_profile_login_aborts_the_run(ready_root: Path, tmp_path: Path, ddb,
                                                            make):
-    # M3: every later file would fail the same way (and wait out a connect timeout each).
+    # Every later file would fail the same way (and wait out a connect timeout each).
     exc = make()
     store = _FailingStore(tmp_path / "store", exc, nth=1)
     with pytest.raises(type(exc)):

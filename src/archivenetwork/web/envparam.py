@@ -1,6 +1,6 @@
 """The `?env=` / `{name}` resolution and AWS-error mapping every env-scoped route shares.
 
-Structured errors are top-level `{"error": <code>, ...}` bodies (contract C1), never FastAPI's
+Structured errors are top-level `{"error": <code>, ...}` bodies, never FastAPI's
 `{"detail": {...}}` wrapper: routes raise `ApiError` and the handler `install()` registers turns
 it into a `JSONResponse` as is.
 """
@@ -86,7 +86,7 @@ def _message(exc: BaseException) -> str:
 
 
 def _denied_detail(exc: BaseException) -> str:
-    """Name the action and resource (spec §5); a HEAD's bare 403 carries no message of its own."""
+    """Name the action and resource; a HEAD's bare 403 carries no message of its own."""
     if error_code(exc) != "403":
         return _message(exc)
     op = getattr(exc, "operation_name", None) or "The request"

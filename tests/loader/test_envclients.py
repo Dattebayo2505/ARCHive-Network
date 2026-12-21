@@ -118,7 +118,7 @@ def test_aws_storage_presigns_with_sigv4_for_fifteen_minutes():
 
 
 def test_clients_for_builds_one_session_per_call():
-    # M11 / spec §5.5: bucket, tables and identity are the same session, asked for once.
+    # Bucket, tables and identity are the same session, asked for once.
     with mock_aws():
         auth = FakeAuth()
         storage, tables, identity = envclients.clients_for(AWS, auth)

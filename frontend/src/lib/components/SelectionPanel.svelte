@@ -14,9 +14,8 @@
 		thumb = thumbUrl
 	} = $props();
 
-	// Resize range per DESIGN.md § Selection Panel. `panelWidth` is never written
-	// below MIN_WIDTH, so dragging the panel shut can't shrink the panel you get
-	// back when you reopen it.
+	// `panelWidth` is never written below MIN_WIDTH, so dragging the panel shut can't shrink
+	// the panel you get back when you reopen it.
 	const MIN_WIDTH = 200;
 	const MAX_WIDTH = 600;
 	const CLOSE_AT = 100; // release narrower than this and the panel closes
@@ -327,7 +326,7 @@
 		background: var(--color-surface-50);
 		border-radius: 16px 0 0 16px;
 		overflow: hidden;
-		/* DESIGN.md § Elevation "Float", mirrored to cast leftward over the grid. */
+		/* The modals' Float shadow (0 12px 32px), mirrored to cast leftward over the grid. */
 		box-shadow: -12px 0 32px oklch(0.16 0.006 172 / 0.18);
 	}
 

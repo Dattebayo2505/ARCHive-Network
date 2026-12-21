@@ -205,7 +205,7 @@ class _Refuses:
     (lambda s, src: s.ensure_ready(), "s3://b"),
 ])
 def test_a_refusal_names_the_resource(tmp_path, call, resource):
-    # M5: a HEAD's bare 403 carries no message, so the panel's detail needs the resource.
+    # A HEAD's bare 403 carries no message, so the panel's detail needs the resource.
     s = S3Storage("b", REGION, client=_Refuses())
     with pytest.raises(ClientError) as info:
         call(s, tmp_path)

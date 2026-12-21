@@ -1,4 +1,4 @@
-"""The environment list and app-scoped sign-in (spec §5, contract C2/C3).
+"""The environment list and app-scoped sign-in.
 
 `GET /api/envs` never fails on an AWS problem: a signed-in env whose identity can't be read just
 has `identity: null`. It never carries an SSO start URL, account ID or profile name.

@@ -126,7 +126,7 @@ class S3Storage:
         return media_key(fbid, hashtag, group, suffix)
 
     def _named(self, exc: ClientError, key: str | None = None) -> None:
-        """Tag a refusal with what it was for: a HEAD's bare 403 says nothing else (spec §5)."""
+        """Tag a refusal with what it was for: a HEAD's bare 403 says nothing else."""
         exc.resource = f"s3://{self.bucket}" + (f"/{key}" if key else "")
 
     def ensure_ready(self) -> None:

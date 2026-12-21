@@ -75,7 +75,7 @@ def identity_for(env: Env, auth: SessionSource) -> tuple[str, str]:
 
 
 def clients_for(env: Env, auth: SessionSource) -> tuple[S3Storage, dynamo.Tables, tuple[str, str]]:
-    """Storage, tables and identity from ONE session (spec §5.5), so a profile env resolves its
+    """Storage, tables and identity from ONE session, so a profile env resolves its
     credentials once and the three can never be different identities."""
     session = _session(env, auth)
     return _storage(env, session), _tables(env, session), _identity(env, session)

@@ -145,9 +145,9 @@ describe('EnvSignIn', () => {
 	});
 });
 
-describe('EnvSignIn review round 1', () => {
+describe('EnvSignIn regressions', () => {
 	it('resumes a sign-in the backend already has pending and collects the approval', async () => {
-		// #9: a flow started before a reload or in another tab arrives as login: 'pending'.
+		// A flow started before a reload or in another tab arrives as login: 'pending'.
 		const onSignIn = vi.fn();
 		api.envLoginState.mockResolvedValueOnce(state('pending')).mockResolvedValue(state('signed_in'));
 		render(EnvSignIn, { env: dev, login: 'pending', identity: null, onSignIn });
@@ -158,7 +158,7 @@ describe('EnvSignIn review round 1', () => {
 		expect(api.envLogin).not.toHaveBeenCalled();
 	});
 
-	it('never reports a resumed flow as in flight (N2: it may be one the volunteer cancelled)', async () => {
+	it('never reports a resumed flow as in flight (it may be one the volunteer cancelled)', async () => {
 		const onPendingChange = vi.fn();
 		api.envLoginState.mockResolvedValue(state('pending'));
 		render(EnvSignIn, { env: dev, login: 'pending', identity: null, onPendingChange });
@@ -195,7 +195,7 @@ describe('EnvSignIn review round 1', () => {
 	});
 
 	it('says so, and stays signed in, when sign-out is refused', async () => {
-		// #12: a non-OK logout must not be reported as done.
+		// A non-OK logout must not be reported as done.
 		const onSignOut = vi.fn();
 		api.envLogout.mockResolvedValue({ ok: false, status: 500, body: { detail: 'cache locked' } });
 		render(EnvSignIn, { env: dev, login: 'signed_in', identity: 'me', onSignOut });

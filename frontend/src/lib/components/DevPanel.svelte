@@ -214,7 +214,7 @@
 		}
 	}
 
-	// NO 'noopener' in the features string: per spec `window.open` then returns null on success,
+	// NO 'noopener' in the features string: per the HTML spec `window.open` then returns null on success,
 	// which is the only signal a popup blocker gives. The visible <a> keeps rel="noopener".
 	function openFlociUi() {
 		const win = window.open(flociUi, '_blank');

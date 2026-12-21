@@ -317,11 +317,11 @@ def test_a_broken_committed_file_is_a_startup_failure(tmp_path, monkeypatch):
         create_app()
 
 
-# --- review round 1 ----------------------------------------------------------------------
+# --- regressions found in review ---------------------------------------------------------
 
 
 def test_an_unassigned_role_stays_signed_in_with_no_identity(client, auth, identities):
-    # I1: the volunteer is signed in; the role is what's missing. Flipping to signed out looped.
+    # The volunteer is signed in; the role is what's missing. Flipping to signed out looped.
     from archivenetwork.loader.awsauth import NotAssigned
 
     auth.states["dev"] = "signed_in"
@@ -343,7 +343,7 @@ def test_an_unassigned_role_is_403_naming_role_and_account(tmp_path, monkeypatch
 
 
 def test_a_missing_profile_is_listed_as_not_configured(client, auth, identities):
-    # M6: it 409s not_configured on every action, so the list must agree.
+    # It 409s not_configured on every action, so the list must agree.
     from botocore.exceptions import ProfileNotFound
 
     def state(env):
@@ -359,7 +359,7 @@ def test_a_missing_profile_is_listed_as_not_configured(client, auth, identities)
 
 @pytest.mark.parametrize("err", ["UnauthorizedSSOTokenError", "TokenRetrievalError"])
 def test_an_expired_profile_login_is_signed_out(client, auth, identities, err):
-    # M6: botocore hands back deferred SSO credentials, so state() says signed_in until a call.
+    # botocore hands back deferred SSO credentials, so state() says signed_in until a call.
     import botocore.exceptions as be
 
     auth.states["prof"] = "signed_in"

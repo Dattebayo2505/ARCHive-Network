@@ -2,7 +2,7 @@
  * The floci half of the Dev panel on the `local` env: the container lifecycle controls, the
  * Floci UI link, and the post-Publish tab.
  *
- * `$lib/api.js` is mocked wholesale with the shapes in contract.md. floci's S3 and DynamoDB share
+ * `$lib/api.js` is mocked wholesale with the backend's response shapes. floci's S3 and DynamoDB share
  * one endpoint, so `devStatus().endpoint_reachable` is what says whether floci is up.
  */
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';

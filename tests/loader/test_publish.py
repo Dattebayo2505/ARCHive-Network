@@ -201,13 +201,13 @@ def test_as_dict_shape(ready_root, ddb, env, storage):
     assert bad["steps"]["preflight"]["ok"] is False
 
 
-# --- review round 1 ----------------------------------------------------------------------
+# --- regressions found in review ---------------------------------------------------------
 
 
 def test_a_profile_env_with_the_committed_empty_sso_skips_the_account_check(
     ready_root, ddb, storage
 ):
-    # I3: an overlay can add `profile` but can't remove the committed [sso] with account_id "".
+    # An overlay can add `profile` but can't remove the committed [sso] with account_id "".
     prof = Env("dev", "aws", "Dev", REGION, BUCKET, ddb.prefix, profile="mine",
                sso=Sso("", REGION, "", "Curators"))
     r = publish(ready_root, "ws-1", prof, storage, ddb, IDENTITY)
@@ -216,7 +216,7 @@ def test_a_profile_env_with_the_committed_empty_sso_skips_the_account_check(
 
 
 def test_a_profile_env_with_a_known_account_still_checks_it(ready_root, ddb, storage):
-    # Spec §6: the check exists to catch a profile pointing at the wrong account.
+    # The check exists to catch a profile pointing at the wrong account.
     prof = Env("dev", "aws", "Dev", REGION, BUCKET, ddb.prefix, profile="mine",
                sso=Sso("", REGION, "999999999999", "Curators"))
     r = publish(ready_root, "ws-1", prof, storage, ddb, IDENTITY)
@@ -225,7 +225,7 @@ def test_a_profile_env_with_a_known_account_still_checks_it(ready_root, ddb, sto
 
 
 def test_a_size_check_error_fails_verify_and_keeps_the_load_result(ready_root, ddb, env, storage):
-    # M4: a non-404 HEAD error during verify was a 502 "DynamoDB request failed".
+    # A non-404 HEAD error during verify was a 502 "DynamoDB request failed".
     calls = []
 
     def size(key):

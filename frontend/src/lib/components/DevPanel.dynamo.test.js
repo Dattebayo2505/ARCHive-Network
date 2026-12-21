@@ -2,7 +2,7 @@
  * The environment-scoped half of the Dev panel: the env picker, sign-in, Publish (and its strict
  * prod confirm), and the DynamoDB table status / admin / item browser.
  *
- * `$lib/api.js` is mocked wholesale with the shapes in contract.md; Docker is stubbed as
+ * `$lib/api.js` is mocked wholesale with the backend's response shapes; Docker is stubbed as
  * unavailable so only the env and table sections vary between tests.
  */
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
@@ -372,8 +372,8 @@ describe('the DynamoDB tables', () => {
 	});
 });
 
-describe('review round 1', () => {
-	it('#1 enables Publish once the gallery reports a build, without leaving the panel', async () => {
+describe('regressions', () => {
+	it('enables Publish once the gallery reports a build, without leaving the panel', async () => {
 		const view = render(DevPanel, { readyBuild: null });
 		await screen.findByText('Connected');
 		expect(publishBtn('Local (floci)').disabled).toBe(true);
@@ -384,14 +384,14 @@ describe('review round 1', () => {
 		await waitFor(() => expect(publishBtn('Local (floci)').disabled).toBe(true));
 	});
 
-	it('#1 trusts the gallery prop instead of fetching its own build on mount', async () => {
+	it('trusts the gallery prop instead of fetching its own build on mount', async () => {
 		render(DevPanel, { readyBuild: BUILD });
 		await screen.findByText('Connected');
 		expect(api.getCurrentReadyBuild).not.toHaveBeenCalled();
 		expect(publishBtn('Local (floci)').disabled).toBe(false);
 	});
 
-	it('#2 keeps this tab on its own env when another tab stored a different one', async () => {
+	it('keeps this tab on its own env when another tab stored a different one', async () => {
 		api.envLogout.mockResolvedValue({ ok: true, status: 200, body: { state: 'signed_out' } });
 		await renderOn('dev');
 		localStorage.setItem('archive-env', 'prod'); // another tab's pick
@@ -401,7 +401,7 @@ describe('review round 1', () => {
 		expect(screen.getByTestId('env-banner').dataset.tone).toBe('aws');
 	});
 
-	it('#2 routes a re-list that drops this tab’s env through a full switch', async () => {
+	it('routes a re-list that drops this tab’s env through a full switch', async () => {
 		api.envLogout.mockResolvedValue({ ok: true, status: 200, body: { state: 'signed_out' } });
 		await renderOn('dev');
 		await fireEvent.click(publishBtn('Dev (AWS)'));
@@ -414,7 +414,7 @@ describe('review round 1', () => {
 		expect(screen.queryByTestId('publish-summary')).toBeNull();
 	});
 
-	it('#2 keeps this tab’s env through an offline re-list', async () => {
+	it('keeps this tab’s env through an offline re-list', async () => {
 		api.envLogout.mockResolvedValue({ ok: true, status: 200, body: { state: 'signed_out' } });
 		await renderOn('dev');
 		api.listEnvs.mockResolvedValue({
@@ -430,7 +430,7 @@ describe('review round 1', () => {
 		expect(localStorage.getItem('archive-env')).toBe('dev');
 	});
 
-	it('#3 one sign-in clears the expired mark on every env sharing the login', async () => {
+	it('one sign-in clears the expired mark on every env sharing the login', async () => {
 		api.publish.mockResolvedValue({ ok: false, status: 401, body: { error: 'signed_out', env: 'dev' } });
 		api.envLogin.mockResolvedValue({
 			ok: true,
@@ -460,7 +460,7 @@ describe('review round 1', () => {
 		expect(screen.queryByText(EXPIRED)).toBeNull();
 	});
 
-	it('#4 shows why the rows failed instead of an endless skeleton', async () => {
+	it('shows why the rows failed instead of an endless skeleton', async () => {
 		api.devRows.mockResolvedValue({
 			ok: false,
 			status: 403,
@@ -472,7 +472,7 @@ describe('review round 1', () => {
 		expect(screen.queryByTestId('rows-skeleton')).toBeNull();
 	});
 
-	it('#4 names a 502 from the rows route on floci too', async () => {
+	it('names a 502 from the rows route on floci too', async () => {
 		api.devRows.mockResolvedValue({
 			ok: false,
 			status: 502,
@@ -483,14 +483,14 @@ describe('review round 1', () => {
 		expect(screen.queryByTestId('rows-skeleton')).toBeNull();
 	});
 
-	it('#4 still shows the skeleton while rows are genuinely loading', async () => {
+	it('still shows the skeleton while rows are genuinely loading', async () => {
 		api.devRows.mockReturnValue(new Promise(() => {}));
 		await renderOn('local');
 		expect(screen.getByTestId('rows-skeleton')).toBeTruthy();
 		expect(screen.queryByTestId('rows-error')).toBeNull();
 	});
 
-	it('#8 a 401 from the rows route also flips the panel to signed out', async () => {
+	it('a 401 from the rows route also flips the panel to signed out', async () => {
 		api.devRows.mockResolvedValue({ ok: false, status: 401, body: { error: 'signed_out', env: 'dev' } });
 		localStorage.setItem('archive-env', 'dev');
 		render(DevPanel);
@@ -500,11 +500,11 @@ describe('review round 1', () => {
 		expect(screen.queryByTestId('rows-skeleton')).toBeNull();
 	});
 
-	it('#11 the floci fixture is shaped like routes_envs.py’s floci entry', () => {
+	it('the floci fixture is shaped like routes_envs.py’s floci entry', () => {
 		expect(LOCAL).toMatchObject({ signed_in: true, login: 'signed_in', identity: 'floci' });
 	});
 
-	it('#6 does not open the prod dialog when the refreshed build is gone', async () => {
+	it('does not open the prod dialog when the refreshed build is gone', async () => {
 		await renderOn('prod');
 		api.getCurrentReadyBuild.mockResolvedValue(null);
 		await fireEvent.click(publishBtn('Prod (AWS)'));
@@ -513,7 +513,7 @@ describe('review round 1', () => {
 		expect(await screen.findByText(/Couldn't confirm the ready folder/)).toBeTruthy();
 	});
 
-	it('N1 a failed build refetch never leaves Publish stuck disabled', async () => {
+	it('a failed build refetch never leaves Publish stuck disabled', async () => {
 		// getCurrentReadyBuild answers null on any error, so a blip must not erase the known build.
 		const view = render(DevPanel, { readyBuild: BUILD });
 		await screen.findByText('Connected');
@@ -533,7 +533,7 @@ describe('review round 1', () => {
 		view.unmount();
 	});
 
-	it('#6 does not open a dialog for an env switched to during the build refresh', async () => {
+	it('does not open a dialog for an env switched to during the build refresh', async () => {
 		await renderOn('prod');
 		let release;
 		api.getCurrentReadyBuild.mockReturnValue(new Promise((r) => (release = r)));
@@ -546,7 +546,7 @@ describe('review round 1', () => {
 		expect(api.publish).not.toHaveBeenCalled();
 	});
 
-	it('#8 drops the Connected card for an env whose login just expired', async () => {
+	it('drops the Connected card for an env whose login just expired', async () => {
 		api.publish.mockResolvedValue({ ok: false, status: 401, body: { error: 'signed_out', env: 'dev' } });
 		await renderOn('dev');
 		await fireEvent.click(publishBtn('Dev (AWS)'));
@@ -555,7 +555,7 @@ describe('review round 1', () => {
 		expect(screen.getByText('Sign in to Dev (AWS) to see its tables.')).toBeTruthy();
 	});
 
-	it('#9 / N2 shows a backend-pending sign-in as pending without locking the picker', async () => {
+	it('shows a backend-pending sign-in as pending without locking the picker', async () => {
 		// A resumed flow may be one the volunteer cancelled; it must not hold the picker hostage.
 		api.listEnvs.mockResolvedValue(
 			envList([LOCAL, { ...DEV, signed_in: false, login: 'pending', identity: null }, PROD])
@@ -568,7 +568,7 @@ describe('review round 1', () => {
 		expect(screen.getByRole('radio', { name: /Local \(floci\)/ }).disabled).toBe(false);
 	});
 
-	it('#9 a sign-in started here does lock the picker until it ends', async () => {
+	it('a sign-in started here does lock the picker until it ends', async () => {
 		api.listEnvs.mockResolvedValue(
 			envList([LOCAL, { ...DEV, signed_in: false, login: 'signed_out', identity: null }, PROD])
 		);
@@ -590,7 +590,7 @@ describe('review round 1', () => {
 		);
 	});
 
-	it('#10 not_configured mentions a missing AWS profile too', async () => {
+	it('not_configured mentions a missing AWS profile too', async () => {
 		api.publish.mockResolvedValue({ ok: false, status: 409, body: { error: 'not_configured', env: 'dev' } });
 		await renderOn('dev');
 		await fireEvent.click(publishBtn('Dev (AWS)'));

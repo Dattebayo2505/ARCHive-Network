@@ -251,7 +251,7 @@ def test_unbuilt_workspace_409(app, export_root, clients):
     assert clients["asked"] == []
 
 
-# --- review round 1 ----------------------------------------------------------------------
+# --- regressions found in review ---------------------------------------------------------
 
 
 @pytest.mark.parametrize("error", [
@@ -260,7 +260,7 @@ def test_unbuilt_workspace_409(app, export_root, clients):
                 "GetRoleCredentials"),
 ])
 def test_a_transport_failure_building_clients_is_502_not_500(client, clients, error):
-    # I5: STS / SSO run while the clients are built; bad Wi-Fi gave an opaque 500.
+    # STS / SSO run while the clients are built; bad Wi-Fi gave an opaque 500.
     clients["error"] = error
     resp = client.post("/api/publish", params={"env": "prod"}, json={"confirm": "prod"})
     assert resp.status_code == 502, resp.text
@@ -273,7 +273,7 @@ def test_a_transport_failure_building_clients_is_502_not_500(client, clients, er
 
 
 def test_a_lost_connection_mid_upload_is_one_502(client, clients, storage, ddb):
-    # M3: the run stops at the first lost connection instead of timing out once per file.
+    # The run stops at the first lost connection instead of timing out once per file.
     clients["storage"] = CountingS3(
         storage, nth=2, exc=EndpointConnectionError(endpoint_url="http://127.0.0.1:1"))
     resp = client.post("/api/publish", params={"env": "local"}, json={})
@@ -284,7 +284,7 @@ def test_a_lost_connection_mid_upload_is_one_502(client, clients, storage, ddb):
 
 
 def test_a_bare_403_names_the_action_and_resource(client, clients, storage):
-    # M5: "AWS refused the request: Forbidden." told the volunteer nothing.
+    # "AWS refused the request: Forbidden." told the volunteer nothing.
     class Refuses(S3Storage):
         def __init__(self, inner):
             super().__init__(inner.bucket, inner.region, client=inner.client)
@@ -308,7 +308,7 @@ def test_a_bare_403_names_the_action_and_resource(client, clients, storage):
     {"content": b"confirm=dev", "headers": {"Content-Type": "application/x-www-form-urlencoded"}},
 ])
 def test_publish_without_a_json_body_is_415(client, clients, ddb, kw):
-    # M9: a "simple" request needs no CORS preflight, so any page could have published to dev.
+    # A "simple" request needs no CORS preflight, so any page could have published to dev.
     resp = client.post("/api/publish", params={"env": "local"}, **kw)
     assert resp.status_code in (415, 422), resp.text
     if resp.status_code == 415:
@@ -333,7 +333,7 @@ def test_json_with_a_charset_is_accepted(client):
 
 
 def test_clients_come_from_one_session(monkeypatch):
-    # M11: `_clients` delegates to the one-session builder.
+    # `_clients` delegates to the one-session builder.
     seen = []
     monkeypatch.setattr(routes_publish.envclients, "clients_for",
                         lambda env, auth: seen.append(env) or ("s", "t", ("i", "")))

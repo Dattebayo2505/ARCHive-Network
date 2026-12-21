@@ -378,11 +378,11 @@ def test_rows_rejects_an_unknown_type(client):
     assert client.get("/api/dev/rows", params={**L, "type": "photo_album"}).status_code == 422
 
 
-# --- review round 1 ----------------------------------------------------------------------
+# --- regressions found in review ---------------------------------------------------------
 
 
 def test_a_transport_failure_building_tables_is_502_not_500(tmp_path, monkeypatch):
-    # I5: STS / SSO run while `_tables` builds the client; an offline laptop gave a 500.
+    # STS / SSO run while `_tables` builds the client; an offline laptop gave a 500.
     def offline(env, auth):
         raise EndpointConnectionError(endpoint_url="https://portal.sso.ap-southeast-1.amazonaws.com")
 
@@ -418,7 +418,7 @@ def test_status_maps_a_refused_probe_like_rows_does(dev_table, client, monkeypat
 
 
 def test_an_expired_profile_login_is_401_not_unreachable(dev_table, built_client, monkeypatch):
-    # M6: the probe raised it as "Can't reach DynamoDB" (502) for a profile env.
+    # The probe raised it as "Can't reach DynamoDB" (502) for a profile env.
     from botocore.exceptions import UnauthorizedSSOTokenError
 
     def expired(t):
@@ -436,7 +436,7 @@ def test_an_expired_profile_login_is_401_not_unreachable(dev_table, built_client
     {"content": b'{"reset": true}', "headers": {"Content-Type": "text/plain"}},
 ])
 def test_create_tables_without_a_json_body_is_rejected(dev_table, client, kw):
-    # M9: a cross-origin page could otherwise reset floci's tables with a simple request.
+    # A cross-origin page could otherwise reset floci's tables with a simple request.
     dev_table.client.delete_table(TableName=dev_table.name("media"))
     resp = client.post("/api/dev/tables", params=L, **kw)
     assert resp.status_code in (415, 422), resp.text
@@ -450,11 +450,8 @@ def test_a_bodiless_create_tables_is_exactly_415(client):
     assert resp.json()["error"] == "json_required"
 
 
-# --- review round 2 ----------------------------------------------------------------------
-
-
 def test_an_s3_failure_in_rows_is_not_labelled_dynamodb(dev_table, built_client, monkeypatch):
-    # Round 2: presign / HEADs / the SSO refresh fail inside rows and validate too.
+    # Presign / HEADs / the SSO refresh fail inside rows and validate too.
     from botocore.exceptions import ClientError
 
     item = {"id": "a01", "storage_path": "fb-exports/x/y/a01.jpg"}

@@ -1,7 +1,7 @@
 """dynamo.py on moto: table admin, probe, counts, scan, the pre-fetch and the §5.2 UpdateItem.
 
-The write-rule tests are the spike's `write_rule_checks` + `override_checks`
-(docs/spikes/2026-10-30-dynamodb-local-spike.py), ported onto `dynamo.upsert`.
+The write-rule tests began as the checks of an early DynamoDB Local spike, ported onto
+`dynamo.upsert`.
 """
 
 import pytest
@@ -229,7 +229,7 @@ def test_upsert_serialises_lists_as_l_of_s_and_bools(ddb):
 
 
 def test_cms_edit_survives_a_reload(ddb):
-    """Spec §8 regression: every CMS-owned attribute is intact after the loader rewrites."""
+    """Regression: every CMS-owned attribute is intact after the loader rewrites."""
     dynamo.upsert(ddb, _media())
     _cms(ddb, "media", "900001",
          "SET overrides = :o, is_featured = :f, updated_at = :u, updated_by = :b, "
@@ -420,7 +420,7 @@ def test_prefetch_follows_unprocessed_keys(monkeypatch):
 
 
 def test_probe_raises_an_expired_profile_login_instead_of_calling_it_unreachable(ddb):
-    # M6: an expired `aws sso login` read as "Can't reach DynamoDB".
+    # An expired `aws sso login` read as "Can't reach DynamoDB".
     from botocore.exceptions import UnauthorizedSSOTokenError
 
     class Expired:

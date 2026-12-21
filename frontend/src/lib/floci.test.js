@@ -62,7 +62,7 @@ test('auto-open defaults on and persists an opt-out', () => {
 });
 
 test('blocked storage never throws from the auto-open preference', async () => {
-	// Review round 1 #13: a SecurityError on access would break every DevPanel import.
+	// A SecurityError on access would break every DevPanel import.
 	const boom = () => {
 		throw new DOMException('blocked', 'SecurityError');
 	};

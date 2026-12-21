@@ -45,7 +45,7 @@ html.dark {
  * A calm, confident product palette: deep La Salle green carries the
  * identity (header + primary actions), green-tinted cool neutrals carry
  * the surfaces, and attention colors (amber "full", red "error") are
- * spent only at the edges. See DESIGN.md.
+ * spent only at the edges.
  * ------------------------------------------------------------------ */
 [data-theme='default'] {
 	--spacing: 0.25rem;
@@ -297,7 +297,7 @@ html.dark {
  * green *wash* tints (used as row-hover fills on content) are darkened here so
  * they don't flash bright. A few "always dark" scrims over photos/modals are
  * pinned to fixed values in their components (they must stay dark in both
- * modes, not follow this inverted ramp). See DESIGN.md § Dark mode.
+ * modes, not follow this inverted ramp).
  * ------------------------------------------------------------------ */
 [data-theme='default'].dark,
 .dark [data-theme='default'] {

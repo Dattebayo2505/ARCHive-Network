@@ -101,7 +101,7 @@ describe('TypeToConfirmDialog', () => {
 
 describe('TypeToConfirmDialog with no word', () => {
 	it('never enables confirm on an empty field when the word is empty', () => {
-		// Review round 1 #7: '' === '' must not arm the button.
+		// '' === '' must not arm the button.
 		render(TypeToConfirmDialog, props({ word: '' }));
 		expect(confirmBtn().disabled).toBe(true);
 	});

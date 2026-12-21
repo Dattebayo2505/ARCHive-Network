@@ -307,7 +307,7 @@ describe('environment api', () => {
 	});
 
 	it('always sends a JSON content type on publish and table create (the CSRF guard)', async () => {
-		// Round 1 #14 / backend M9: the server answers 415 to these POSTs without it.
+		// The server answers 415 to these POSTs without it.
 		const fetchFn = ok({});
 		await publish('local', undefined, fetchFn);
 		await publish('prod', 'prod', fetchFn);

@@ -110,7 +110,7 @@ describe('PublishResult', () => {
 
 describe('PublishResult failed files', () => {
 	it('lists a failed file once, though the backend names it in errors and failed', () => {
-		// Review round 1 #5: load.py appends the same item to both lists.
+		// load.py appends the same item to both lists.
 		const r = result({ ok: false });
 		r.steps.publish = {
 			...r.steps.publish,

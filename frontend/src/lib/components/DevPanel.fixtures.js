@@ -1,4 +1,4 @@
-// Shared fixtures for the DevPanel tests, shaped to the HTTP contract (contract.md C2–C5).
+// Shared fixtures for the DevPanel tests, shaped like the backend's JSON responses.
 export const ENDPOINT = 'http://127.0.0.1:4566';
 export const EXPLORER = 'http://127.0.0.1:4500/cloud-explorer/aws/storage';
 export const POLLER = 'http://127.0.0.1:4566/_floci/ui';

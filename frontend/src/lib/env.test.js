@@ -70,7 +70,7 @@ describe('envChoice', () => {
 	});
 
 	it('ignores another tab’s stored choice on a later reconcile', () => {
-		// Review round 1 #2: tab A wrote 'prod'; this tab, on dev, re-lists after a sign-in.
+		// Tab A wrote 'prod'; this tab, on dev, re-lists after a sign-in.
 		envChoice.set('dev');
 		localStorage.setItem('archive-env', 'prod');
 		expect(envChoice.reconcile(list(), { fromStorage: false })).toBe('dev');

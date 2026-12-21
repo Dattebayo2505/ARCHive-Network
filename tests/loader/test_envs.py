@@ -235,11 +235,11 @@ def test_get_unknown_raises():
         reg.get("nope")
 
 
-# --- review round 1 ----------------------------------------------------------------------
+# --- regressions found in review ---------------------------------------------------------
 
 
 def test_utf16_overlay_is_ignored_and_reported(tmp_path):
-    # I2: Windows PowerShell 5's `>` writes UTF-16; startup must survive it.
+    # Windows PowerShell 5's `>` writes UTF-16; startup must survive it.
     overlay = tmp_path / "environments.local.toml"
     overlay.write_bytes('[env.dev]\nlabel = "Dev"\n'.encode("utf-16"))
     reg = load_registry(COMMITTED, overlay)
@@ -273,7 +273,7 @@ def test_non_utf8_committed_file_raises(tmp_path):
 
 
 def test_overlay_cannot_turn_off_a_committed_confirm(tmp_path):
-    # I4: the typed confirm is prod's only write guard.
+    # The typed confirm is prod's only write guard.
     overlay = _overlay(tmp_path, "[env.prod]\nconfirm = false\n")
     reg = load_registry(COMMITTED, overlay)
     assert reg.envs["prod"].confirm is True
@@ -293,7 +293,7 @@ def test_overlay_may_turn_a_confirm_on(tmp_path):
     "http://localhost:4566", "http://127.0.0.1:4566/", "HTTP://LOCALHOST:4566/",
 ])
 def test_floci_collision_normalizes_the_endpoint(tmp_path, other):
-    # M13: the same emulator spelled two ways still shares one bucket namespace.
+    # The same emulator spelled two ways still shares one bucket namespace.
     extra = FLOCI.replace("[env.local]", "[env.other]").replace(
         "http://127.0.0.1:4566", other).replace("an-local", "an-other")
     with pytest.raises(EnvConfigError, match="s3_bucket"):
@@ -305,8 +305,6 @@ def test_floci_envs_on_different_ports_may_share_a_bucket(tmp_path):
         "127.0.0.1:4566", "127.0.0.1:4567").replace("an-local", "an-other")
     assert set(load_registry(_committed(tmp_path, extra)).envs) == {"local", "other"}
 
-
-# --- review round 2 ----------------------------------------------------------------------
 
 PROD_TWIN = """
 [env.mine]
