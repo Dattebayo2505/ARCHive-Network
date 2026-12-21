@@ -25,4 +25,4 @@ account_id = "210987654321"
 role_name = "Curators"
 
 # Already use AWS CLI v2? Replace an env's [sso] table with a named profile instead:
-# profile = "my-profile"   # then sign in with `aws sso login --profile my-profile`
+# profile = "archers-curator"   # then sign in with `aws sso login --profile archers-curator`
